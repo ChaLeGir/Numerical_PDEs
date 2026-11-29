@@ -1,0 +1,102 @@
+\documentclass[12pt]{article}
+
+\usepackage[left=0.9in,right=0.9in,top=0.8in,bottom=1.05in]{geometry}
+\newcommand{\ligne}[1]{\rule[0.5ex]{\textwidth}{#1}\\}
+
+\usepackage[]{graphicx}
+\usepackage{wrapfig}
+\usepackage{physics}
+\usepackage{color}
+\usepackage{amsthm}
+
+\definecolor{coloradoRed}{rgb}{0.80,0.27,0.16}
+
+\usepackage[breakable]{tcolorbox}
+\usepackage{graphicx}
+\usepackage{enumitem}
+
+\NewDocumentEnvironment{solution}{O{} O{no}}
+{
+    \begin{tcolorbox}[
+        breakable,
+        colback=white,
+        colframe=black,
+        boxrule=0.5pt,
+        arc=0pt,
+    ]
+
+    \textcolor{coloradoRed}{\textbf{Result:}}\par\noindent
+
+    \ifstrequal{#2}{yes}{
+        \begin{enumerate}[label=(\alph*)]
+            \item 
+            \mbox{}\par
+    }{}
+
+    \if\relax\detokenize{#1}\relax
+        % No image argument -- do nothing
+    \else
+        
+            \centering
+            \includegraphics[width=1.0\linewidth]{#1}
+       
+    \fi
+
+    \ifstrequal{#2}{yes}{
+        \end{enumerate}
+    }{}
+}
+{
+    \end{tcolorbox}
+}
+% \newenvironment{proof}
+% {\par\noindent\textit{Proof.}}
+% {\hfill\qed\par}
+
+\begin{document}
+
+\begin{flushleft}
+    \textbf{Department of Applied Mathematics and Statistics} \\
+    \textbf{COLORADO SCHOOL OF MINES} \\
+    Math $550$: Numerical Solutions of Partial Differential Equations \\
+    Charles Girard
+
+\end{flushleft}
+
+
+\begin{center}
+\bf{Numerical PDEs Homework \#5}\\
+\bf{Due Tuesday, December 1, 2026}
+\end{center}
+
+\vspace{0.3cm}
+
+\noindent \textbf{Problem Introduction: Allen-Cahn Equation.}
+
+The Allen-Cahn equation is a model for immiscable fluids or phases, using the single function
+\[
+\phi(x, y, t)
+\]
+which represents the phase field of the system.
+
+E.g., for oil and water, $\phi = 1$ can represent water, and $\phi = -1$ can represent oil.
+
+Thus, the equation is described as
+\begin{equation}
+\begin{aligned}
+\phi_t = \epsilon^2 \nabla^2 \phi - F'(\phi), \\
+F(\phi) = \frac{1}{4}(\phi^2 - 1)^2, \quad \text{e.g., } F'(\phi) = \phi^3 - \phi, \\
+\phi_x = 0, \quad \phi_y = 0 \quad \text{on the boundary.}
+\end{aligned}
+\end{equation}
+
+Here, $\epsilon$ is a small positive parameter that controls the interface width between the phases.
+
+\vspace{0.1cm}
+
+\noindent \textbf{1. Basic Operator Splitting.}
+
+Implement a finite difference discretization of the Allen-Cahn equation. 
+Keep $\Delta x = \Delta y$ and take 
+
+\end{document}

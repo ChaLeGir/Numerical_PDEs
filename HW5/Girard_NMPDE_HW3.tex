@@ -1,0 +1,149 @@
+\documentclass[12pt]{article}
+
+\usepackage[left=0.9in,right=0.9in,top=0.8in,bottom=1.05in]{geometry}
+\newcommand{\ligne}[1]{\rule[0.5ex]{\textwidth}{#1}\\}
+
+\usepackage[]{graphicx}
+\usepackage{wrapfig}
+\usepackage{physics}
+\usepackage{color}
+\usepackage{amsthm}
+
+\definecolor{coloradoRed}{rgb}{0.80,0.27,0.16}
+
+\usepackage[breakable]{tcolorbox}
+\usepackage{graphicx}
+\usepackage{enumitem}
+
+\NewDocumentEnvironment{solution}{O{} O{no}}
+{
+    \begin{tcolorbox}[
+        breakable,
+        colback=white,
+        colframe=black,
+        boxrule=0.5pt,
+        arc=0pt,
+    ]
+
+    \textcolor{coloradoRed}{\textbf{Result:}}\par\noindent
+
+    \ifstrequal{#2}{yes}{
+        \begin{enumerate}[label=(\alph*)]
+            \item 
+            \mbox{}\par
+    }{}
+
+    \if\relax\detokenize{#1}\relax
+        % No image argument -- do nothing
+    \else
+        
+            \centering
+            \includegraphics[width=1.0\linewidth]{#1}
+       
+    \fi
+
+    \ifstrequal{#2}{yes}{
+        \end{enumerate}
+    }{}
+}
+{
+    \end{tcolorbox}
+}
+% \newenvironment{proof}
+% {\par\noindent\textit{Proof.}}
+% {\hfill\qed\par}
+
+\begin{document}
+
+\begin{flushleft}
+    \textbf{Department of Applied Mathematics and Statistics} \\
+    \textbf{COLORADO SCHOOL OF MINES} \\
+    Math $550$: Numerical Solutions of Partial Differential Equations \\
+    Charles Girard
+
+\end{flushleft}
+
+
+\begin{center}
+\bf{Numerical PDEs Homework \#3}\\
+\bf{Due Monday, November 17, 2026}
+\end{center}
+
+\vspace{0.3cm}
+
+\noindent \textbf{Problem Introduction: Heat Equation.}
+Find $f(x,y,t)$, the appropriate Dirichlet boundary conditions, and the appropriate
+initial condition, so that the solution to the forced heat equation
+\begin{equation}
+u_t = u_{xx} + u_{yy} + f(x,y,t), \quad t>0, \quad x,y \in [0, 2\pi] \times [0, 2\pi]
+\end{equation}
+is $u(x,y,t) = \cos(10t)\sin(x)\sin(y)$. Use finite differences with $N=\{64, 128\}$ in each spacial axis, and the following timestepping schemes:
+\begin{enumerate}
+    \item Forward Euler
+    \item Backward Euler
+    \item Crank-Nicolson
+    \item Explicit Midpoint
+    \item BDF2
+\end{enumerate}
+\begin{solution}
+    \begin{center}
+    \includegraphics[width=0.95\linewidth]{working_confirmation.pdf}
+    \par
+    \small Exact solution and error of numerical approximations at $t = \pi/40, N=50$.
+    \label{fig: HW0_approx}
+    \end{center}
+\end{solution}
+
+\vspace{1cm}
+
+\noindent \textbf{Problem 1: Error Convergence}
+Using the above methods, solve the heat equation at $t = 2\pi$ using different time step sizes $\Delta t$ and show relative error,
+
+\begin{equation}
+    Err = \frac{\|u_{\text{num}} - u_{\text{exact}}\|_2}{\|u_{\text{exact}}\|_2}
+\end{equation}
+
+showing that the Forward and Backward Euler methods scale like $\mathcal{O}(\Delta t)$, and the others scale like $\mathcal{O}(\Delta t^2)$.
+
+\begin{solution}
+    \begin{center}
+    \includegraphics[width=0.95\linewidth]{error_vs_timestep_N64.pdf}
+    \par
+    \small Relative error of numerical approximations at $t = 2\pi, N=64$.
+    \includegraphics[width=0.95\linewidth]{error_vs_timestep_N128.pdf}
+    \par
+    \small Relative error of numerical approximations at $t = 2\pi, N=128$.
+    \end{center}
+    An interesting result of note is that while RK2 accuratly approximates the solution with relative error at most $10^{-5}$, the convergence is not the expected $\mathcal{O}(\Delta t^2)$ for the time step sizes considered.
+    This may be due to RK2's stability constraints not allowing for large enough timesteps to observe convergence before spatial discretization error dominates.
+\end{solution}
+
+\vspace{1cm}
+\noindent \textbf{Problem 2: Time Stepping - Error Tolerance Requirements}
+
+Using each method, find the largest value of $\Delta t$ such that the error tolerance is satisfied, for 
+
+\begin{equation}
+    Err_{\text{tol}} \in \{5\times10^{-2}, 1 \times 10^{-3}, 5 \times 10^{-6}\}.
+\end{equation}
+
+then, calculate the computational cost associated with each method for satisfying the error tolerance.
+
+\begin{equation}
+    \begin{aligned}
+    Cost = N^{3/2}M_\text{Cholesky} + M_\text{Steps}
+    \left[ 5NM_\text{Sp. MatMult/Step} + N \log N M_\text{Sp. MatFac/Step}\right] 
+    \end{aligned}
+\end{equation}
+\newpage
+\begin{solution}
+    \begin{center}
+        \includegraphics[width=0.95\linewidth]{timesteppers_cost.pdf}
+        \par
+        \small Comparison of costs
+    \end{center}
+    Cank-Nicolson was the most effective in every use case; it's cost inefficiency per timestep (1 sparse matrix multiplication, 1 factorization) offset by needing the fewest number of timesteps in each case. 
+    BDF2 is competitive in each case, and Backward Euler is competitive when the error tolerance is large.
+    Forward Euler, Backward Euler, and RK2 do not converge in the cases of smallest error tolerance, or took to long to do so (50 seconds being the compute time tolerance for this experiment).
+\end{solution}
+\end{document}
