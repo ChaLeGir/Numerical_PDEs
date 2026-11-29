@@ -87,3 +87,20 @@ mines_cmap_div = LinearSegmentedColormap.from_list(
     "mines_cmap_div",
     mines_colors_div
 )
+
+def show_grid(grid, a, b, cmap, title=None):
+    fig, ax = plt.subplots(figsize=(6, 6))
+    im = ax.imshow(grid, extent=(a, b, a, b), origin='lower', cmap=cmap)
+    if title is not None:
+        ax.set_title(title)
+    plt.colorbar(im, ax=ax)
+    plt.show(block=False)
+             
+def save_grid_fig(grid, a, b, cmap, filename, title=None):
+    fig, ax = plt.subplots(figsize=(6, 6))
+    im = ax.imshow(grid, extent=(a, b, a, b), origin='lower', cmap=cmap)
+    if title is not None:
+        ax.set_title(title)
+    plt.colorbar(im, ax=ax)
+    plt.savefig(filename)
+    plt.close(fig)
