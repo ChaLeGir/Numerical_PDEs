@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1796005385.86388 "c:/Users/cjgir/Documents/Work/MS_Semesters/26F/Numerical_PDEs/HW5/Girard_NMPDE_HW5.tex" "Girard_NMPDE_HW5.pdf" "Girard_NMPDE_HW5" 1796005387.00109 0
+["pdflatex"] 1796060122.09166 "c:/Users/cjgir/Documents/Work/MS_Semesters/26F/Numerical_PDEs/HW5/Girard_NMPDE_HW5.tex" "Girard_NMPDE_HW5.pdf" "Girard_NMPDE_HW5" 1796060123.61034 0
   "C:/Users/cjgir/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1794452682 279951 350c447ee561dacf7b56b5be9c4a4cb1 ""
   "C:/Users/cjgir/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1787160782 13333487 fbe4276940410c0e57001d8c8b7f4cf8 ""
   "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1233951848 1004 54797486969f23fa377b128694d548df ""
@@ -21,6 +21,7 @@
   "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/fonts/tfm/public/cm/cmsy6.tfm" 1136765053 1116 933a60c408fc0a863a92debe84b2d294 ""
   "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/fonts/tfm/public/cm/cmsy8.tfm" 1136765053 1120 8b7d695260f3cff42e636090a8002094 ""
   "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/fonts/tfm/public/cm/cmti12.tfm" 1136765053 1484 ed72f8f5cf654cda15ecc8e32bfcbee5 ""
+  "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/fonts/tfm/public/cm/cmtt12.tfm" 1136765053 772 9a936b7f5e2ff0557fce0f62822f0bbf ""
   "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb" 1247596666 32080 340ef9bf63678554ee606688e7b5339d ""
   "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb" 1247596667 30251 6afa5cb1d0204815a708a080681d4674 ""
   "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb" 1247596667 36299 5f9df58c2139e7edcf37c8fca4bd384d ""
@@ -34,6 +35,7 @@
   "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy6.pfb" 1247596667 32587 65067f817f408bc71a7312f3d9828a9b ""
   "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb" 1247596667 32626 5abc8bb2f28aa647d4c70f8ea38cc0d3 ""
   "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmti12.pfb" 1247596667 36118 fad905eba93cff5bce1e185fe980a177 ""
+  "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmtt12.pfb" 1247596666 24252 1e4e051947e12dfb50fee0b7f4e26e3a ""
   "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/tex/context/base/mkii/supp-pdf.mkii" 1580390158 71627 94eb9990bed73c364d7f53f960cc8c5b ""
   "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/tex/generic/iftex/iftex.sty" 1734114575 7984 7dbb9280f03c0a315425f1b4f35d43ee ""
   "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/tex/generic/iftex/ifvtex.sty" 1734114575 1057 525c2192b5febbd8c1f662c9468335bb ""
@@ -136,10 +138,13 @@
   "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/tex/latex/trimspaces/trimspaces.sty" 1253169183 1380 971a51b00a14503ddf754cab24c3f209 ""
   "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/tex/latex/wrapfig/wrapfig.sty" 1044403200 26220 3701aebf80ccdef248c0c20dd062fea9 ""
   "C:/Users/cjgir/AppData/Local/Programs/MiKTeX/tex/latex/xcolor/xcolor.sty" 1729265222 55384 b454dec21c2d9f45ec0b793f0995b992 ""
-  "Girard_NMPDE_HW5.aux" 1796005386 78 6e25bbab1b82b30aaf9792d0211361a7 "pdflatex"
-  "Girard_NMPDE_HW5.tex" 1796005385 8062 c9bcbb596972bf78638f78d4a9050294 ""
-  "c:/Users/cjgir/Documents/Work/MS_Semesters/26F/Numerical_PDEs/HW5/Girard_NMPDE_HW5.tex" 1796005385 8062 c9bcbb596972bf78638f78d4a9050294 ""
+  "Girard_NMPDE_HW5.aux" 1796060123 78 8e45a2744f83b94c359a3dc288878dc9 "pdflatex"
+  "Girard_NMPDE_HW5.tex" 1796060121 9338 b7a8f674b82b28eadb19a13ab1a8dbf5 ""
+  "c:/Users/cjgir/Documents/Work/MS_Semesters/26F/Numerical_PDEs/HW5/Girard_NMPDE_HW5.tex" 1796060121 9338 b7a8f674b82b28eadb19a13ab1a8dbf5 ""
+  "final_blaster_grid.pdf" 1796059605 20397 cc67fcc4d76d0de8543777edd04b316f ""
+  "initial_blaster_grid.pdf" 1796059598 21857 478f902d30f89909f689d3c2fafa74a5 ""
   "problem_1_plot.pdf" 1796000685 22402 e405422428e5053eeb003124cd953db7 ""
+  "problem_2_plot.pdf" 1796006395 42459 5e1bb9479be872eec227d50c5d7dbeaf ""
   "random_grid.pdf" 1796000523 18412 36ad97de0f8249d727140a4368d34bb3 ""
   (generated)
   "Girard_NMPDE_HW5.aux"

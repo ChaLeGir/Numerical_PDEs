@@ -131,6 +131,7 @@ def save_grid_2ax_grid_plot(
     markeredgecolor=None, labels=None,
     grid_x_label=None, grid_y_label=None,
     x_major_spacing=None, y_major_spacing=None,
+    y_extent=None,
     minor_linewidth=0.1, minor_color='silver'
 ):
     assert len(x) == len(y), "Number of datasets must match"
@@ -205,6 +206,10 @@ def save_grid_2ax_grid_plot(
     ax[1].grid(which='major', linewidth=0.5, color='gray')
     ax[1].grid(which='minor', linewidth=minor_linewidth,
                color=minor_color)
+
+    # y extent
+    if y_extent is not None:
+        ax[1].set_ylim(y_extent)
 
     if labels is not None:
         ax[1].legend()

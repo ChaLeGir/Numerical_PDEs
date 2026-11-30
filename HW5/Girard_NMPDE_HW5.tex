@@ -240,10 +240,37 @@ Rearranging for $\beta^{n+1}$ gives
 \]
 \end{proof}
 
+Implementing this expression for $\beta^{n+1}$ in our method for $\phi^{n+1}$ ensures that the total mass is conserved:
 
-
+\begin{center}
+\includegraphics[width=0.85\textwidth]{problem_2_plot.pdf}
+\par
+\small Numerical solution with mass conservation. $N=50$, and $4000$ time steps.
+\end{center}
+Note the range of total mass over time never exceeds $10^{-16}$.
 
 \end{solution}
 
+\vspace{0.1cm}
+
+\noindent \textbf{3. Charlie's Rule: Play around with your code!}
+
+\begin{solution}
+Ladies and gentlemen, I present to you the 'vaporized' Blaster emulsion:
+\begin{centering}
+\includegraphics[width=0.7\textwidth]{initial_blaster_grid.pdf}
+\par
+\small Initial blaster grid, $N=100$.
+\par
+\includegraphics[width=0.7\textwidth]{final_blaster_grid.pdf}
+\par
+\small Final blaster grid, $N=100$, after $4000$ time steps, using the mass conserving Allen-Cahn modified algorithm.
+\end{centering}
+
+To see the vaporization in action, see the gif \texttt{blaster.gif} in the same directory as this document.
+
+Note that since the modified method conserves mass globally but not locally, blobs are subject to dissapearing; with no transport method, redistribution of mass is disappearing it from small, unstable blobs and teleported to stabler ones. Hence, 'vaporization'.
+
+\end{solution}
 
 \end{document}
