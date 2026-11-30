@@ -101,4 +101,149 @@ Keep $\Delta x = \Delta y$ and take $\epsilon = \Delta x$.
 
 Implement a random initial condition.
 
+Then, implement an operator splitting scheme numerically:
+
+\begin{enumerate}
+\item Solve: 
+\[
+\frac{\phi^* - \phi^n}{\Delta t} = \epsilon^2 \mathbf{L} \phi^*
+\]
+
+where $\phi^*$ is the intermediate solution (quasi-timestep for diffusion only) and $\mathbf{L}$ is the laplacian operator. 
+
+\item With the intermediate solution, solve:
+\[
+\phi_t = F'(\phi) \text{ from } t=n\Delta t \text{ to } t=(n+1)\Delta t 
+\]
+    
+
+\end{enumerate}
+\begin{solution}
+    After generating the initial random grid:
+    \begin{center}
+    \includegraphics[width=0.85\linewidth]{random_grid.pdf}
+    \par
+    \small Initialized random grid for $\phi(x, y, 0)$
+    \end{center}
+
+    Then we implement Backward Euler for the diffusion step:
+    \begin{equation}
+    \begin{aligned}
+    \frac{\phi^* - \phi^n}{\Delta t} &= \epsilon^2 \mathbf{L} \phi^* \\
+    &\implies (I - \Delta t \epsilon^2 \mathbf{L}) \phi^* = \phi^n \\
+    &\implies \phi^* = (I - \Delta t \epsilon^2 \mathbf{L})^{-1} \phi^n
+    \end{aligned}
+    \end{equation}
+
+    Once we calculate that, we solve the correction ODE analytically:
+    \begin{equation}
+    \begin{aligned}
+    \frac{d\phi}{dt} &= \phi - \phi ^3 \\
+    &\implies \int_{\phi^*}^{\phi^{\text{ODE}}} \frac{d\phi}{\phi(1-\phi^2)} = \Delta t \\
+    \end{aligned}
+    \end{equation}
+    Solve with partial fractions:
+    \begin{equation}
+    \begin{aligned}
+    \frac{1}{\phi(1-\phi^2)} &= \frac{A}{\phi} + \frac{B\phi + C}{1 - \phi^2} \\
+    \implies 1 &= A + \phi C + \phi^2(-A+B) \\
+    \implies A &= 1, \quad C = 0, \quad B = 1.
+    \end{aligned}
+    \end{equation}
+    Now integrate and solve for $\phi^{\text{ODE}}$:
+    \begin{equation}
+    \begin{aligned}
+    \left. \left(\ln|\phi|-\frac{1}{2}\ln|1-\phi^2|\right)
+\right|_{\phi^*}^{\phi^{\text{ODE}}} &= \Delta t \\
+    \implies \ln\left| \frac{\phi^{\text{ODE}}}{\sqrt{1-(\phi^{\text{ODE}})^2}} \right| - \ln\left| \frac{\phi^*}{\sqrt{1-(\phi^*)^2}} \right| &= \Delta t \\
+    \implies \frac{\phi^{\text{ODE}}}{\sqrt{1-(\phi^{\text{ODE}})^2}} &= \frac{\phi^*}{\sqrt{1-(\phi^*)^2}} e^{\Delta t} \\
+    \implies \phi^{\text{ODE}} &= \frac{\phi^* e^{\Delta t}}{\sqrt{1 + (\phi^*)^2 (e^{2\Delta t} - 1)}}
+    \end{aligned}
+    \end{equation}
+
+Implementing the operator splitting scheme numerically:
+\begin{center}
+\includegraphics[width=0.85\linewidth]{problem_1_plot.pdf}
+\par
+\small Numerical solution of the operator splitting scheme and conservation of mass errors with $N=50$ and $4000$ time steps.
+\end{center}
+\end{solution}
+
+\vspace{0.1cm}
+
+\noindent \textbf{2. Conservative Allen-Cahn (This part is integral to mass conservation)}
+
+\begin{enumerate}
+\item 1. Show that for $\beta$:
+\[
+\beta(t) = \frac{\int_\Omega F'(\phi) dxdy}{\int_{\Omega} \sqrt{F(\phi)}dxdy},
+\]
+
+the \textbf{modified} Allen-Cahn equation:
+\[
+\phi_t = \epsilon^2 \nabla^2 \phi - F'(\phi) + \beta(t) \sqrt{F(\phi)}
+\]
+conserves mass (with the same boundary conditions as before).
+
+This modifies our operator scheme with the added step:
+
+\item Solve:
+\begin{equation}
+\frac{\phi^{n+1} - \phi^{**}}{\Delta t} = \beta(t^{n+1}) \sqrt{F(\phi^{n+1})}
+\label{eq:phi_n+1}
+\end{equation}
+by first showing that
+\[
+\beta^{n+1} = \frac{1}{\Delta t} \frac{\sum_{i,j}(\phi^0_{ij} - \phi^{**}_{ij})}{\sum_{i,j}\sqrt{F(\phi^{**}_{ij})}}.
+\]
+
+\end{enumerate}
+\begin{solution}
+    \begin{proof} To show conservation, solve for how the total mass changes over time. We want it to not change, i.e., $\frac{d}{dt} \int_\Omega \phi \, dxdy = 0$:
+    \begin{equation}
+    \begin{aligned}
+    \frac{d}{dt} \int_\Omega \phi \, dxdy &= \int_\Omega \phi_t \, dxdy \\
+    &= \int_\Omega \left( \epsilon^2 \nabla^2 \phi - F'(\phi) + \beta(t) \sqrt{F(\phi)} \right) dxdy \\
+    \end{aligned}
+    \end{equation}
+
+    We use the divergence theorem, $\int_\Omega \nabla \cdot U \, dV = \int_{\partial \Omega} U \cdot n \, dS$, and the definition of the Lagrangian, $\nabla^2 \phi = \nabla \cdot (\nabla \phi)$:
+    \[
+    \int_\Omega \nabla^2 \phi \, dxdy = \int_{\partial \Omega} \frac{d\phi}{dn} ds
+    \]
+    and since our boundary conditions imply $\frac{d\phi}{dn} = 0$ on $\partial \Omega$, we have
+    \[
+        \int_\Omega \phi_t \, dxdy = -\int_\Omega F'(\phi) \, dxdy + \int_\Omega \beta(t) \sqrt{F(\phi)} \, dxdy
+    \]
+    Since $\beta(t)$ is independent of space, we remove it from the integral and substitute its definition:
+    \begin{equation}
+    \begin{aligned}
+        \int_\Omega \phi_t \, dxdy &= -\int_\Omega F'(\phi) \, dxdy + \frac{\int_\Omega F'(\phi) \, dxdy}{\int_\Omega \sqrt{F(\phi)} \, dxdy} \int_\Omega \sqrt{F(\phi)} \, dxdy \\
+        &= -\int_\Omega F'(\phi) \, dxdy + \int_\Omega F'(\phi) \, dxdy \\
+        &= 0
+    \end{aligned}
+    \end{equation}
+\end{proof}
+
+\begin{proof}
+To show the expression for $\beta^{n+1}$, sum over either side of equation \eqref{eq:phi_n+1} over all grid points $(i,j)$:
+\[
+\frac{1}{\Delta t} \sum_{i,j} (\phi^{n+1}_{ij} - \phi^{**}_{ij}) = \beta^{n+1} \sum_{i,j} \sqrt{F(\phi^{n+1}_{ij})}
+\]
+Conservation of mass implies that $\sum_{i,j} \phi^{n+1}_{ij} = \sum_{i,j} \phi^0_{ij}$, so
+\[
+\frac{1}{\Delta t} \sum_{i,j} (\phi^0_{ij} - \phi^{**}_{ij}) = \beta^{n+1} \sum_{i,j} \sqrt{F(\phi^{n+1}_{ij})}
+\]
+Rearranging for $\beta^{n+1}$ gives
+\[
+\beta^{n+1} = \frac{1}{\Delta t} \frac{\sum_{i,j} (\phi^0_{ij} - \phi^{**}_{ij})}{\sum_{i,j} \sqrt{F(\phi^{n+1}_{ij})}}
+\]
+\end{proof}
+
+
+
+
+\end{solution}
+
+
 \end{document}
