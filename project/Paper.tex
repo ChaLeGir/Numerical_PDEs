@@ -477,9 +477,9 @@ x^{n+1} = x^n + \Delta t v^{n+1}
 \end{equation}
 and by Equation \eqref{eq:w}, Backward Euler for $w$ gives us
 \[
-w^{n+1} = v^{n+1} - v^n +w^n + \Delta t a( t^{n+1} ) v^{n+1} + \Delta t \dot{a}( t^{n+1} ) (x^{n+1} - h_{d,0})
+w^{n+1} = w^n + v^{n+1} - v^{n} + \Delta t a( t^{n+1} ) v^{n+1} + \Delta t \dot{a}( t^{n+1} ) (x^{n+1} - h_{d,0})
 \]
-substituting for $x^{n+1}$ gives us
+substituting for $x^{n+1}$ with \eqref{eq:x_timestep}gives us
 \[
 \begin{aligned}
 w^{n+1} = w^n + (1 + \Delta t A^{n} + \Delta t^2 \dot{A}^{n}) v^{n+1} + (\Delta t \dot{A}^{n} (x^n - h_{d,0}) - v^n) \\
@@ -503,7 +503,7 @@ Applying Backward Euler to $v$ gives
 v^{n+1} = v^n + \frac{1}{m} \left[ (P_0 - P_t^{n+1}) A_d - k(x^{n+1} - x_\mathrm{min}) - \kappa \rho_t^{n+1} w^{n+1} |w^{n+1}| \right]
 \label{eq:v_timestep}
 \end{equation}
-which after substituting for $x^{n+1} = x^n + \Delta t v^{n+1}$ becomes
+which after substituting for $x^{n+1}$ becomes
 \[
 \begin{aligned}
 v^{n+1} = \frac{mv^n + \Delta t\left[(P_0 - P_t^{n+1})A_d - k(x^n - x_\mathrm{min})\right] - \Delta t \kappa \rho_t^{n+1} w^{n+1} |w^{n+1}|}{m + \Delta t^2 k} \\
