@@ -1,0 +1,703 @@
+
+\documentclass[10pt]{article}
+
+% ---------- Page layout ----------
+\usepackage[letterpaper,margin=0.75in]{geometry}
+\setlength{\columnsep}{0.25in}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[justification=centering]{caption}
+\renewcommand{\thesubsection}{\arabic{subsection}}
+\usepackage{appendix}
+
+% ---------- Mathematics ----------
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+
+% ---------- Figures ----------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+% ---------- References and links ----------
+\usepackage[hidelinks]{hyperref}
+\usepackage[numbers]{natbib}
+
+% ---------- Typography ----------
+\usepackage{microtype}
+
+% ---------- Title ----------
+\title{\vspace{-1.5em}
+    \textbf{Working Title}\\
+    \large Working Subtitle
+    \vspace{-0.5em}
+}
+
+\author{Charles Girard}
+\date{December 4, 2026}
+
+% ==========================================
+\begin{document}
+
+\maketitle
+\vspace{-1em}
+
+\section{Governing Equations}
+
+We wish to solve the state of a Constant Velocity (CV) carburetor shown in Figure \ref{fig:carb_full}.
+
+Our derived fuel flow equation is given by \cite{girard2026}
+\begin{equation}
+\frac{d}{dt}(I_f(x)q) + R_f(x)q^2 = P_0  - P_t - \rho_f g (L - \Delta h_f)
+\label{eq:fuel_flow}
+\end{equation}
+where we wish to solve for $q = \dot{m_f}$, which is the fuel mass flow rate, given $x, \dot{x}$.
+
+Equations for $I_f(x)$ and $R_f(x)$ are available in the appendix as Equations \eqref{eq:If}, \eqref{eq:rnj}, \eqref{eq:I0}, \eqref{eq:Rf}, and \eqref{eq:R_constants}.
+
+The dynamics of the slide are given by \cite{girard2026} 
+\begin{equation}
+m \ddot{x} = -k(x - x_e) + \Delta P(t) A_d - \kappa \rho_t w |w| + F_f
+\label{eq:slide_dynamics}
+\end{equation}
+where $x$ is the vertical slide position and $w$ is the effective dashpot air velocity given by
+\begin{equation}
+w = \dot{x} - a(t)(x - h_{d,0})
+\label{eq:w}
+\end{equation}
+where $a(t) = \frac{\dot{P_t}}{\lambda P_t}$ will be called the conpressibility rate coefficient, and $\kappa$ is derived in Equation \eqref{eq:kappa} and value given in Table \ref{tab:resistances}
+
+The air flow through the venturi is governed by a linearization of the Compressible Nozzle Equation \cite{girard2026},
+\begin{equation}
+\dot{m_a} = C_{D, t} A_t(x) \sqrt{2 \rho_0 (P_0 - P_t)}\left(1 - \frac{3}{4\lambda} \epsilon \right)
+\label{eq:ma_dot}
+\end{equation}
+where $\epsilon = (P_0 - P_t)/P_0$ is the scaled pressure difference,
+and $A_t(x)$ is the venturi throat area as a function of the slide position $x$ given by the function for the area of a circular segment Equation \eqref{eq:At}.
+
+$P_t$ is the venturi throat pressure, and will be a prescribed boundary condition given by
+\begin{equation}
+\begin{aligned}
+P_t(t) = \overline{P_t} + \alpha \sin(\phi(t)t), \quad \phi(t) = \frac{\pi}{60} \int_0^t N(s)ds, \\
+N(t) \in \left\{ N_i \right\}_{i=0}^3 \cup \left\{N_0 + (N_j - N_0) \exp \left( -\frac{(t - t_c)^2}{2 \sigma^2} \right) \right\}_{j=1}^3
+\end{aligned}
+\label{eq:Pt_prescribed}
+\end{equation}
+which prescribes steady oscillation cases $\{i\}_{i=0}^3$ and transient oscillation cases $\{j\}_{j=1}^3$.
+
+If not mentioned here, any symbol used in the equations is constant, with its definition, units, and value given in Table \ref{tab:parameters}.
+
+\section{Numerical Implementation}
+
+\subsection*{Fixed Slide and Steady Pressure Oscillations}
+
+
+The fixed needle case can be nondimensionalized with parameters $\epsilon$ and $\Omega$ by needle and engine speed case into
+\begin{equation}
+\frac{d\hat{q}}{d\hat{t}} = 1 - \epsilon\sin(\Omega \hat{t}) - \hat{q}^2
+\label{eq:fixed_needle_nondim}
+\end{equation}
+which applying BDF2, has the numerically stable solution
+\begin{equation}
+    \begin{aligned}
+\hat{q}^{n+1} = \frac{-2c}{b + \sqrt{b^2 - 4ac}}, \\
+a = 2\Delta\hat{t}, \quad
+b = 3, \quad
+c = \hat{q}^{n-1} - 4\hat{q}^n + 2 \Delta \hat{t} \left[ \epsilon \sin (\Omega \hat{t}^{n+1} - 1)\right].
+    \end{aligned}
+    \label{ex:fixed_needle_bdf2}
+\end{equation}
+
+Figures \ref{fig:fuel_flow_response_Closed_Idle}, \ref{fig:fuel_flow_response_Half_Cruise}, \ref{fig:fuel_flow_response_Mostly_Open_Highway}, \ref{fig:fuel_flow_response_Open_Hard_Acceleration}
+show the fuel flow response for fixed needle positions and steady oscillations in venturi pressure. The numerically solved result is
+compared against the quasi-steady approximation, obtained by solving \eqref{eq:fuel_flow} instantaneously with the time derivative term equal to $0$.
+Results confirm experimental observations from \cite{arias2005} in other carburetor models that quasi-steady predictions underestimated integrated fuel flow observed experimentally, and that
+including the effects of fuel inertia yielded more accurate predictions.
+
+
+\subsection*{Constant pressure differential analytical test case}
+We test the our numerical implementation using the Riccari equation, obtained given $\epsilon = 0$.
+\[
+\frac{d\hat{q}}{d\hat{t}} = 1 - \hat{q} \implies \hat{q}(\hat{t}) = \frac{\hat{q}_0 + \tanh(\hat{t})}{1 + \hat{q}_0\tanh(\hat{t})}
+\]
+Figures \ref{fig:numerical_verification}, \ref{fig:error_plot} show that our BDF2 implementation converges with relative error decreasing with second-order relative to the timestep.
+
+
+
+
+\subsection*{Variable Needle Position}
+
+The needle position can be expressed by the implicit Equation \ref{eq:slide_dynamics}.
+We implemented these dynamics into our fuel flow model to 
+capture initial and developed behavior of the slide, fuel flow, and air-fuel ratio.
+
+Each case was numerically solved using Backward Euler,
+with state variable $\mathbf{u} = [x, v, z, w]^\perp$, where 
+$v=\dot{x}$ and $z=I_f(x)q$ represents areal fuel momentum.
+Backward Euler updates for the state variables are derived in the appendix, given by Equation \ref{eq:variable_needle_be}.
+\begin{equation}
+\begin{aligned}
+w^{n+1} = \frac{2G^n}{1+\sqrt{1+4F^n|G^n|}}, &\quad
+v^{n+1} = D^n - E^n w^{n+1} |w^{n+1}|, \\
+x^{n+1} = x^n + \Delta t v^{n+1}, &\quad
+z^{n+1} = \frac{-2c}{b + \sqrt{b^2 - 4ac}}, \\
+a = \Delta t \frac{R_f^{n+1}}{\left( I_f^{n+1}\right)^2}, \\
+b = 1, \quad c = -z^n - \Delta t \Delta P^{n+1}, \\
+F^n = B^n E^n, &\quad G^n = B^n D^n + C^n, \\
+A^n = \frac{\dot{P}_t^n}{\lambda P_t^n}, &\quad
+\dot{A}^n = \frac{1}{\lambda} \left[ \frac{\ddot{P}_t^n}{P_t^n} - \left( \frac{\dot{P}_t^n}{P_t^n} \right)^2 \right], \\
+F^n = 1 + \Delta t A^n + \Delta t^2 \dot{A}^n, &\quad
+C^n = w^n - v^n + \Delta t \dot{A}^n (x^n - h_{d,0}), \\
+D^n = \frac{m v^n + \Delta t \left[ (P_0 - P_t^{n+1})A_d - k(x^n - x_\mathrm{min}) \right]}{m + \Delta t^2 k}, &\quad
+E^n = \frac{\Delta t \kappa \rho_t^{n+1}}{m + \Delta t^2 k}
+\end{aligned}
+\label{eq:variable_needle_be}
+\end{equation}
+
+Subsequently, values for $q$ and $\dot{m}_a$ can be obtained from $\mathbf{u}$ at each timestep using the definition of $z$ and Equation \ref{eq:ma_dot} assuming quasi-steady airflow \cite{arias2005}, respectively.
+
+
+Interesting observations present from Figures \ref{fig:SI}, \ref{fig:SC}, \ref{fig:SH}, \ref{fig:SHA}, \ref{fig:RM}, \ref{fig:RH}, and \ref{fig:RX} include 
+the effective damping of the slide with increasing engine speed,
+nominally-increased average flow rate with higher engine speeds in both steady and transient conditions, and
+the increasing amplitude of air-fuel ratio with frequency biased towards leaner (lower-valued) mixtures having negligible effect on average air-fuel ratios.
+
+\newpage
+
+\appendix
+\appendixpage
+
+
+\section{Figures}
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{numerical_verification.pdf}
+        \caption{Numerical verification of the Riccati equation
+        solution for constant pressure differential.}
+        \label{fig:numerical_verification}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{error_plot.pdf}
+        \caption{Error plot for the numerical verification
+        of the Riccati equation solution.}
+        \label{fig:error_plot}
+    \end{minipage}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{fuel_flow_response_Closed_Idle.pdf}
+        \caption{Fuel flow response for closed needle at idle condition.}
+        \label{fig:fuel_flow_response_Closed_Idle}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{fuel_flow_response_Half_Cruise.pdf}
+        \caption{Fuel flow response for half-open needle at cruise condition.}
+        \label{fig:fuel_flow_response_Half_Cruise}
+    \end{minipage}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{fuel_flow_response_Mostly_Open_Highway.pdf}
+        \caption{Fuel flow response for mostly-open needle at highway condition.}
+        \label{fig:fuel_flow_response_Mostly_Open_Highway}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{fuel_flow_response_Open_Hard_Acceleration.pdf}
+        \caption{Fuel flow response for open needle at hard acceleration.}
+        \label{fig:fuel_flow_response_Open_Hard_Acceleration}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{SI.pdf}
+    \caption{Responses for steady idle condition with variable needle position.}
+    \label{fig:SI}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{SC.pdf}
+    \caption{Responses for steady cruise condition with variable needle position.}
+    \label{fig:SC}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{SH.pdf}
+    \caption{Responses for steady highway condition with variable needle position.}
+    \label{fig:SH}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{SHA.pdf}
+    \caption{Responses for steady hard acceleration condition with variable needle position.}
+    \label{fig:SHA}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{RM.pdf}
+    \caption{Responses for revved medium condition with variable needle position.}
+    \label{fig:RM}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{RH.pdf}
+    \caption{Responses for revved high condition with variable needle position.}
+    \label{fig:RH}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{RX.pdf}
+    \caption{Responses for revved max condition with variable needle position.}
+    \label{fig:RX}
+\end{figure}
+
+
+\begin{figure}[h]
+    \centering
+    \begin{minipage}[t]{0.48\columnwidth}
+        \centering
+        \includegraphics[width=\linewidth]{carb_full_diagram_1.jpg}
+        \caption{CV carburetor cutaway diagram showing all key components.}
+        \label{fig:carb_full}
+    \end{minipage}
+\end{figure}
+
+\section{Governing Equations}
+
+\subsection*{Effective Fuel Inertance:}
+\begin{equation}
+I_f(x) = I_0 + \frac{L_{nj}}{\pi r_{nj}(x)^2}
+\label{eq:If}
+\end{equation}
+where $r_{nj}(x)$ is the radius of the needle jet passage as a function of the variable geometry $x$ given by
+\begin{equation}
+r_{nj}(x) = r_{nj,\mathrm{closed}} + \frac{r_{nj, \mathrm{open}} - r_{nj, \mathrm{closed}}}{x_\mathrm{max} - x_\mathrm{min}} (x - x_\mathrm{min})
+\label{eq:rnj}
+\end{equation}
+
+where $I_0$ is the fixed fuel inertance coefficient, given by
+\begin{equation}
+    I_0 = \frac{L_{mj}}{A_{mj}} + \frac{L_{fp}}{A_{fp}}
+\label{eq:I0}
+\end{equation}
+
+\subsection*{Effective Fuel Resistance:}
+\begin{equation}
+R_f(x) = R_0 + \frac{R_1}{r_{nj}(x)^5} + \frac{R_2}{r_{nj}(x)^4}
+\label{eq:Rf}
+\end{equation}
+where $R_0$, $R_1$, and $R_2$ are composite constants,
+\begin{equation}
+\begin{aligned}
+R_0 = \frac{1}{2 \rho_f}\left[ f \left( \frac{L_{mj}}{D_{mj}A_{mj}^2} + \frac{L_{fp}}{D_{fp}A_{fp}^2} \right) + \frac{1}{C_d^2 A_{mj}^2} \right] \\
+R_1 = \frac{f L_{nj}}{4 \rho_f \pi^2} \\
+R_2 = \frac{1}{2 \rho_f \pi^2 C_d^2}
+\end{aligned}
+\label{eq:R_constants}
+\end{equation}
+
+\subsection*{Geometric Damping Parameter $\kappa$:}
+\begin{equation}
+\kappa = \frac{A_g^3}{2 C_{D,d}^2 A_b^2}
+\label{eq:kappa}
+\end{equation}
+
+\subsection*{Venturi Throat Area:}
+\begin{equation}
+A_t(t) = r_t^2 \arccos\left( 1 - \frac{x}{r_t} \right) - (r_t - x) \sqrt{2 r_t l_t(x) - x^2}, \quad 0 \leq x \leq 2 r_t. \\
+\label{eq:At}
+\end{equation}
+
+
+
+\section{Nondimensionalization for constant $x$}
+
+Holding $x$ constant allows us to hold $I_f$ and $R_f$ constant providing a foundation for analysis. 
+See Table \ref{tab:resistances} for the corresponding values of $I_f$ and $R_f$ for each case and the composite inertance and resistance constants independent of $x$. 
+Primitive parameter values are listed in Table \ref{tab:parameters}.
+
+
+Our original governing equations have five dimensional parameters. 
+Introducing characteristic scales $q = Q_c\hat{q}$, $t = T_c \hat{t}$, and $\Delta P = P_c \hat{P}$ for fuel flow, time, and pressure differential, respectively,
+we yield
+\[
+\frac{I_f Q_c}{T_c}\frac{d\hat{q}}{d\hat{t}} + R_f Q_c^2 \hat{q}^2 = P_c \hat{P}
+\]
+where $P_c$ is the characteristic pressure difference given by
+\begin{equation}
+P_c = P_0 - \overline{P_t} - \rho_f g (L - \Delta h_f)  
+\label{eq:P_c}
+\end{equation}
+with a calculated value given in Table \ref{tab:dimensionless} and dividing through by $P_c$,
+\[
+\frac{I_f Q_c}{T_c P_c} \frac{d \hat{q}}{d \hat{t}} + \frac{R_f Q_c^2}{P_c} \hat{q}^2 = \hat{P}
+\]
+Call the first coefficient $\Pi_1$ and the second coefficient $\Pi_2$. We will choose $Q_c(x) = \sqrt{\frac{P_c}{R_f(c)}}$ and $T_c(x) = \frac{I_f(x)}{\sqrt{R_f(x)P_c}}$ 
+with values given in Table \ref{tab:dimensionless} so that 
+\[
+\Pi_1 (x) = \Pi_2 (x) = 1.
+\]
+This yields 
+\[
+\frac{d \hat{q}}{d \hat{t}} = \hat{P} - \hat{q}^2.
+\]
+Prescribing stable oscillatory pressure forcing derived from Equation \eqref{eq:Pt_prescribed},
+\[
+\Delta P(t) = P_c - \alpha \sin\left( \frac{\pi N}{60} t \right)
+\]
+letting $\omega = \frac{\pi N}{60}$ and nondimensionalizing,
+\[
+\hat{P}(\hat{t}) = 1 - \frac{\alpha}{P_c} \sin(\omega T_c \hat{t})
+\]
+gives us two dimensionless parameters:
+\begin{enumerate}
+\item $\epsilon = \frac{\alpha}{P_c}$, the amplitude of the pressure oscillation with value given in Table \ref{tab:dimensionless}.
+\item $\Omega = \frac{\pi N_i}{60} T_c$, the frequency of the pressure oscillation with values given in Table \ref{tab:frequencies}.
+\end{enumerate}
+
+Our nondimensionalized governing equation becomes Equation \eqref{eq:fixed_needle_nondim}.
+
+For each of our cases, we computed the dimensionless parameters $\epsilon$ and $\Omega$ based on the corresponding engine speed $N$ and the chosen characteristic scales $Q_c$ and $T_c$.
+\section{Numerical Method Theory}
+\subsection*{BDF2 Timestepping Method for constant $x$}
+
+We solved the fixed needle cases using a BDF2 timestepping method and tested it for stability and accuracy against the Riccati equation, which corresponds to Equation \eqref{eq:fixed_needle_nondim} given $\epsilon = 0$, or no oscillation at constant pressure difference $P_c$.
+
+
+BDF2 Gives
+\[
+\frac{3 \hat{q}_{n+1} - 4\hat{q}_n + \hat{q}_{n-1}}{2 \Delta \hat{t}} = 1 - \epsilon \sin(\Omega \hat{t}_{n+1}) - \hat{q}_{n+1}^2
+\]
+Rearranging,
+\[
+2 \Delta \hat{t} \hat{q}^2_{n+1} + 3 \hat{q}_{n+1} - 4\hat{q}_n + \hat{q}_{n-1} + 2\Delta \hat{t}(\epsilon \sin(\Omega \hat{t}_{n+1}) - 1) = 0.
+\]
+Letting 
+\[
+a = 2\Delta \hat{t}, \quad b = 3, \quad c = \hat{q_{n-1}} - 4 \hat{q}_n + 2\Delta \hat{t} \left( \epsilon \sin(\Omega \hat{t}_{n+1}) -1 \right)
+\]
+we have a quadratic of the form 
+\[
+a \hat{q}_{n+1}^2 + b \hat{q}_{n+1} + c = 0.
+\]
+where we can select the physical, nonnegative root
+\[
+\hat{q}_{n+1} = \frac{-b + \sqrt{b^2 - 4ac}}{2a}.
+\]
+Noticing that $\lim_{\Delta \hat{t} \to 0} 2a = 0$, we see that numerical stability may pose a challenge in this scheme. So we use an alternate quadradic expression,
+\begin{equation}
+\hat{q}_{n+1} = \frac{-2c}{b + \sqrt{b^2 - 4ac}}.
+\label{eq:bdf2_stable}
+\end{equation}
+
+We still require a first timestep. We will use Backward Euler, which gives
+\[
+\frac{\hat{q}_1 - \hat{q}_0}{\Delta \hat{t}} = 1 - \epsilon \sin(\Omega \hat{t}_1) - \hat{q}_1^2
+\]
+Rearranging,
+\[
+\Delta \hat{t} \hat{q}_1^2 + \hat{q}_1 - \hat{1}_0 + \Delta \hat{t} \left( \epsilon \sin(\Omega \hat{t}_1) - 1 \right) = 0.
+\]
+Letting
+\[
+a_{\mathrm{be}} = \Delta \hat{t}, \quad b_\mathrm{be} = 1, \quad c_\mathrm{be} = -\hat{q}_0 + \Delta \hat{t} \left( \epsilon \sin (\Omega \hat{t}_1) - 1 \right)
+\]
+We can use the same numerically stable quadratic expression as for our BDF2 steps.
+
+At $N=1000 \mathrm{RPM}$, the forcing period is $120 / N = 0.12 \mathrm{s}$. To capture multiple pulses, we will choose the time domain $t \in [0, 0.6] \mathrm{s}$ and $\hat{t} \in \left[0, \frac{0.6}{T_c (x)}\right]$.
+
+\subsection*{Backward Euler Method for variable $x$}
+We introduce $v = \dot{x}$, so we have from Equation \eqref{eq:slide_dynamics}
+\[
+\dot{v} = \frac{1}{m} \left[ (P_0 - P_t(t)) A_d - k(x - x_\mathrm{min}) - \kappa \rho_t w |w| \right]
+\]
+
+where we can evaluate $P_t, \, \dot{P_t}, \, \ddot{P_t}$ analytically from Equation \eqref{eq:Pt_prescribed}.
+
+The instantaneous angular frequency is calculated by
+\[
+\omega (t) = \frac{d}{dt} \left( \frac{\pi}{60} \int_0^t N(s) ds \right) = \frac{\pi}{60} N(t).
+\]
+and we can therefore obtain the instantaneous $\dot{P_t}$ as
+\[
+\dot{P_t}(t) = \alpha \frac{\pi N(t)}{60} \cos (\phi(t))
+\]
+and $\ddot{P_t}$ as
+\[
+\ddot{P}_t(t) = \alpha \left[
+    \frac{\pi \dot{N}(t)}{60} \cos(\phi(t))
+    - \left(\frac{\pi N(t)}{60}\right)^2 \sin(\phi(t))
+\right]
+\]
+where $N(t)$ and $\phi(t)$ are given by Equation \eqref{eq:Pt_prescribed}.
+
+Next, we define $z = I_f(x)q$, and so Equation \eqref{eq:fuel_flow} becomes
+\[
+\dot{z} + R_f(x) \left( \frac{z}{I_f(x)} \right) ^2 = \Delta P(t)
+\]
+which rearranges to 
+\begin{equation}
+\dot{z} = \Delta P - \frac{R_f(x)}{I_f(x)^2}z^2
+\label{eq:dot_z}
+\end{equation}
+which is an easier method to obtain $q$ since finding $\dot{q}$ directly would involve differentiating $I_f(x)$ as well.
+
+Our state vector now becomes
+\[
+\mathbf{u} = \begin{bmatrix} x \\ v \\ z \\ w\end{bmatrix}, \quad x_\mathrm{min} \leq x \leq x_\mathrm{max}.
+\]
+
+By $\dot{x} = v$, Backward Euler for $x$ gives us
+\begin{equation}
+x^{n+1} = x^n + \Delta t v^{n+1}
+\label{eq:x_timestep}
+\end{equation}
+and by Equation \eqref{eq:w}, Backward Euler for $w$ gives us
+\[
+w^{n+1} = v^{n+1} - v^n +w^n + \Delta t a( t^{n+1} ) v^{n+1} + \Delta t \dot{a}( t^{n+1} ) (x^{n+1} - h_{d,0})
+\]
+substituting for $x^{n+1}$ gives us
+\[
+\begin{aligned}
+w^{n+1} = w^n + (1 + \Delta t A^{n} + \Delta t^2 \dot{A}^{n}) v^{n+1} + (\Delta t \dot{A}^{n} (x^n - h_{d,0}) - v^n) \\
+:= B^{n} v^{n+1} + C^{n}
+\end{aligned}
+\]
+where we have defined
+\[
+\begin{aligned}
+A^n = a(t^{n+1}), \quad a(t) = \frac{\dot{P_t}(t)}{\lambda P_t(t)}, \\
+\dot{A}^n = \dot{a}(t^{n+1}), \quad \dot{a}(t) = \frac{1}{\lambda} \left[
+    \frac{\ddot{P}_t(t)}{P_t(t)}
+    - \left(\frac{\dot{P}_t(t)}{P_t(t)}\right)^2
+\right]\\
+B^n = 1 + \Delta t A^n + \Delta t^2 \dot{A}^n, \\
+C^n = w^n - v^n + \Delta t \dot{A}^n (x^n - h_{d,0})
+\end{aligned}
+\]
+Applying Backward Euler to $v$ gives
+\begin{equation}
+v^{n+1} = v^n + \frac{1}{m} \left[ (P_0 - P_t^{n+1}) A_d - k(x^{n+1} - x_\mathrm{min}) - \kappa \rho_t^{n+1} w^{n+1} |w^{n+1}| \right]
+\label{eq:v_timestep}
+\end{equation}
+which after substituting for $x^{n+1} = x^n + \Delta t v^{n+1}$ becomes
+\[
+\begin{aligned}
+v^{n+1} = \frac{mv^n + \Delta t\left[(P_0 - P_t^{n+1})A_d - k(x^n - x_\mathrm{min})\right] - \Delta t \kappa \rho_t^{n+1} w^{n+1} |w^{n+1}|}{m + \Delta t^2 k} \\
+:= D^n - E^n w^{n+1}|w^{n+1}|
+\end{aligned}
+\]
+where we again we have defined some amalgamated known constants:
+\[
+\begin{aligned}
+D^n = \frac{m v^n + \Delta t \left[ (P_0 - P_t^{n+1})A_d - k(x^n - x_\mathrm{min}) \right]}{m + \Delta t^2 k}, \\
+E^n = \frac{\Delta t \kappa \rho_t^{n+1}}{m + \Delta t^2 k}
+\end{aligned}
+\]
+
+Substituting into our equation for $w^{n+1}$ gives
+\[
+w^{n+1} + B^nE^n w^{n+1}|w^{n+1}| = B^nD^n + C^n
+\]
+A glance at $E^n$ and $\kappa$ will show that they will always be positive, and 
+when $\Delta t$ is sufficiently small, 
+$B^n \sim 1$. 
+Therefore the coefficient to the nonlinear term $w^{n+1}|w^{n+1}|$ is positive, and
+\[
+\operatorname{sgn} (w^{n+1}) = \operatorname{sgn} (B^n D^n + C^n)
+\]
+Consequently the equation can be rewritten piecesise,
+\[
+\begin{cases}
+w^{n+1} + F^n (w^{n+1})^2 - G^n = 0 & G^n \mathrm{ pos} \\
+w^{n+1} - F^n (w^{n+1})^2 - G^n = 0 & G^n \mathrm{ neg} \\
+\end{cases}
+\]
+where 
+\[
+F^n = B^n E^n, \quad G^n = B^n D^n + C^n
+\]
+which has the single, numerically stable solution
+\begin{equation}
+w^{n+1} = \frac{2G^n}{1+\sqrt{1+4F^n|G^n|}}
+\label{eq:w_timestep}
+\end{equation}
+
+This allows us to back $v^{n+1}$ and $x^{n+1}$ from the computed $w^{n+1}$.
+
+$z^{n+1}$ can be obtained independently from the Backward Euler scheme obtained from Equation \eqref{eq:dot_z},
+\[
+z^{n+1} = z^n + \Delta t \left[ \Delta P^{n+1} - \frac{R_f^{n+1}}{I_f^{n+1}} (z^{n+1})^2 \right]
+\]
+which rearranged yields the quadratic solution for $z^{n+1}$,
+\begin{equation}
+\begin{aligned}
+z^{n+1} = \frac{-2c}{b + \sqrt{b^2 - 4ac}}, \\
+a = \Delta t \frac{R_f^{n+1}}{\left( I_f^{n+1}\right)^2}, \\
+b = 1, \quad c = -z^n - \Delta t \Delta P^{n+1}
+\end{aligned}
+\label{eq:z_timestep}
+\end{equation}
+where as in Equation \eqref{eq:bdf2_stable} we choose the numerically stable expression to avoid catastrophic cancellation for small timesteps.
+Since we are free to calculate $z^{n+1}$ independently, we can choose to do so at the end of each timestep iteration so as to come equipped with the necessary values for $R_f^{n+1}$ and $I_f^{n+1}$.
+
+Therefore, the teneble timestep order for this scheme is Equations \eqref{eq:w_timestep}, \eqref{eq:v_timestep}, \eqref{eq:x_timestep}, and \eqref{eq:z_timestep} which in that sequence form Equation \eqref{eq:variable_needle_be}.
+
+\section{Parameter Values}
+
+Fixed Needle $x$ Cases: Closed, Half, Mostly Open, Open. $r_{nj}(x)$ values for each case are specified in Table \ref{tab:parameters}.
+
+The following are physical model geometric parameters:
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{lccX}
+        \toprule
+        Parameter & Units & Value & Description \\
+        \midrule
+        $A_b$ & m$^2$ & $1 \times 10^{-6}$ & Slide dashpot bore area \cite{bing64}. \\
+        $A_d$ & m$^2$ & $3 \times 10^{-4}$ & Slide diaphragm area, based on $m$, $k$, and desired equilibrium position of the slide under constant pressure differential $P_c$. \\
+        $A_g$ & m$^2$ & $3 \times 10^{-4}$ & Slide plunger guide area \cite{bing64}. \\
+        $C_d$ & - & 0.61 & Fuel orifice discharge coefficient. \\
+        $C_{D,d}$ & - & $0.61$ & Slide dashpot discharge coefficient. \\
+        $C_{D, t}$ & - & $0.85$ & Throat discharge coefficient for air. \\
+        $D_{fp}$ & m & $4 \times 10^{-3}$ & Fuel passage diameter \cite{bing64}. \\
+        $D_{mj}$ & m & $1 \times 10^{-3}$ & Main jet diameter \cite{bing64}. \\
+        $f$ & - & 0.03 & Fuel Darcy friction factor, derived from characteristic flow conditions and carburetor geometry. \\
+        $F_f$ & N & $0$ & Hydrodynamic force on the slide due to fuel flow, assumed negligible. \\
+        $h_{d,0}$ & m & $3.5 \times 10^{-2}$ & Slide dashpot chamber initial height \cite{bing64}. \\
+        $k$ & N/m & $70$ & Slide spring constant, based on $m$ and desired equilibrium position of the slide under gravity. \\
+        $L$ & m & $6 \times 10^{-2}$ & Total vertical fuel path length \cite{bing64}. \\
+        $L_{fp}$ & m & $4 \times 10^{-2}$ & Fuel passage length \cite{bing64}. \\
+        $L_{mj}$ & m & $5 \times 10^{-3}$ & Main jet length \cite{bing64}. \\
+        $L_{nj}$ & m & $1.5 \times 10^{-2}$ & Needle jet length \cite{bing64}. \\
+        $m$ & kg & $2 \times 10^{-1}$ & Slide mass based on slide size and material density \cite{bing64}. \\
+        $N_0$ & RPM & 1000 & Idling engine Speed \\
+        $N_1$ & RPM & 3000 & Cruising engine speed. \\
+        $N_2$ & RPM & 4500 & Highway engine speed. \\
+        $N_3$ & RPM & 6000 & Hard acceleration engine speed. \\
+        $P_0$ & Pa & $1.01 \times 10^5$ & Atmospheric pressure. \\
+        $\overline{P_t}$ & Pa & $9.00 \times 10^4$ & Mean throat pressure \cite{arias2005}. \\
+        $r_{nj, \mathrm{closed}}$ & m & $2.5 \times 10^{-4}$ & Needle jet radius when closed \cite{bing64}. \\
+        $r_{nj, \mathrm{open}}$ & m & $1.0 \times 10^{-3}$ & Needle jet radius when open \cite{bing64}. \\
+        $r_t$ & m & $1.6 \times 10^{-2}$ & Throat radius at open slide position. \\
+        $t_c$ & s & $1$ & Centered time of engine speed peak for transient oscillation cases. \\
+        $x_\mathrm{min}$ & m & $0.5 \times 10^{-2}$ & Minimum slide height \cite{bing64}. \\
+        $x_\mathrm{max}$ & m & $3.2 \times 10^{-2}$ & Maximum slide height \cite{bing64}. \\
+        $\alpha$ & Pa & $1.00 \times 10^4$ & Throat pressure amplitude \cite{arias2005}. \\
+        $\Delta h_f$ & m & $2 \times 10^{-2}$ & Main jet orifice submergence height \cite{bing64}. \\
+        $\lambda$ & - & $1.4$ & Adiabatic index for air. \\
+        $\rho_f$ & kg/m$^3$ & 740 & Gasoline density. \\
+        $\rho_0$ & kg/m$^3$ & $1.2$ & Typical air density at standard conditions. \\
+        $\sigma$ & - & $0.25$ & Gaussian standard deviation for transient oscillation cases. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Primitive parameters.}
+    \label{tab:parameters}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{0.35\textwidth}{lccX}
+        \toprule
+        Parameter & Value \\
+        \midrule
+        $r_{nj, \mathrm{closed}}$ & $5 \times 10^{-4}$ \\
+        $r_{nj, \mathrm{half}}$ & $1.25 \times 10^{-3}$ \\
+        $r_{nj, \mathrm{m.open}}$ & $1.75 \times 10^{-3}$ \\
+        $r_{nj, \mathrm{open}}$ & $2 \times 10^{-3}$ \\
+        $I_0$ & $9.55 \times 10^3$ \\
+        $I_{f,\mathrm{closed}}$ & $8.59 \times 10^4$ \\
+        $I_{f,\mathrm{half}}$ & $2.18 \times 10^4$ \\
+        $I_{f, \mathrm{m.open}}$ & $1.58 \times 10^4$ \\
+        $I_{f, \mathrm{open}}$ & $1.43 \times 10^4$ \\
+        $R_0$ & $3.11 \times 10^9$ \\
+        $R_1$ & $1.54 \times 10^{-8}$ \\
+        $R_2$ & $1.84 \times 10^{-4}$ \\
+        $R_{f, \mathrm{closed}}$ & $6.60 \times 10^9$ \\
+        $R_{f, \mathrm{half}}$ & $4.48 \times 10^9$ \\
+        $R_{f, \mathrm{m.open}}$ & $3.35 \times 10^9$ \\
+        $R_{f, \mathrm{open}}$ & $3.31 \times 10^9$ \\
+        $\kappa$ & $36.3$ \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Composite Parameters.}
+    \label{tab:resistances}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{0.35\textwidth}{lccX}
+        \toprule
+        Parameter & Value \\
+        \midrule
+        $P_c$ & $1.07 \times 10^4$  \\
+        $Q_{c, \mathrm{closed}}$ & $4.03 \times 10^{-4}$ \\
+        $Q_{c, \mathrm{half}}$ & $1.55 \times 10^{-3}$ \\
+        $Q_{c, \mathrm{m.open}}$ & $1.76 \times 10^{-3}$ \\
+        $Q_{c, \mathrm{open}}$ & $1.80 \times 10^{-3}$ \\
+        $T_{c, \mathrm{closed}}$ & $3.23 \times 10^{-3}$ \\
+        $T_{c, \mathrm{half}}$ & $3.14 \times 10^{-3}$ \\
+        $T_{c, \mathrm{m.open}}$ & $2.60 \times 10^{-3}$ \\
+        $T_{c, \mathrm{open}}$ & $2.41 \times 10^{-3}$ \\
+        $\epsilon$ & $9.34 \times 10^{-1}$ \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Characteristic parameters for nondimensionalization.}
+    \label{tab:dimensionless}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{lcccc}
+        \toprule
+        & \multicolumn{4}{c}{$\Omega(x,N)$} \\
+        \cmidrule(lr){2-5}
+        & \multicolumn{4}{c}{$N$ (RPM)} \\
+        $x$ & 1000 & 3000 & 4500 & 6000 \\
+        \midrule
+        Closed      & 0.169 & 0.509 & 0.762 & 1.016 \\
+        Half-open   & 0.164 & 0.434 & 0.741 & 0.988\\
+        Mostly open & 0.136 & 0.408 & 0.612 & 0.815\\
+        Fully open  & 0.126 & 0.378 & 0.567 & 0.756 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Dimensionless forcing frequencies.}
+    \label{tab:frequencies}
+\end{table}
+
+\section{Generative AI Acknowledgment}
+ChatGPT and was used to assist the author in developing the numerical methods used in this paper. The final content and interpretations are the responsibility of the author.
+GitHub Copilot was used to assist the author in generating LaTeX code and completing sentences and sections of code where appropriate.
+
+
+\newpage
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}
