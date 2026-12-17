@@ -1,0 +1,200 @@
+
+\documentclass[12pt]{article}
+
+\usepackage[left=0.9in,right=0.9in,top=0.8in,bottom=1.05in]{geometry}
+\newcommand{\ligne}[1]{\rule[0.5ex]{\textwidth}{#1}\\}
+
+\usepackage[]{graphicx}
+\usepackage{wrapfig}
+\usepackage{physics}
+\usepackage{color}
+\usepackage{amsthm}
+\usepackage{amssymb}
+
+\definecolor{coloradoRed}{rgb}{0.80,0.27,0.16}
+
+\usepackage[breakable]{tcolorbox}
+\usepackage{graphicx}
+\usepackage{enumitem}
+
+\NewDocumentEnvironment{solution}{O{} O{no}}
+{
+    \begin{tcolorbox}[
+        breakable,
+        colback=white,
+        colframe=black,
+        boxrule=0.5pt,
+        arc=0pt,
+    ]
+
+    \textcolor{coloradoRed}{\textbf{Result:}}\par\noindent
+
+    \ifstrequal{#2}{yes}{
+        \begin{enumerate}[label=(\alph*)]
+            \item 
+            \mbox{}\par
+    }{}
+
+    \if\relax\detokenize{#1}\relax
+        % No image argument -- do nothing
+    \else
+        
+            \centering
+            \includegraphics[width=1.0\linewidth]{#1}
+       
+    \fi
+
+    \ifstrequal{#2}{yes}{
+        \end{enumerate}
+    }{}
+}
+{
+    \end{tcolorbox}
+}
+% \newenvironment{proof}
+% {\par\noindent\textit{Proof.}}
+% {\hfill\qed\par}
+
+\begin{document}
+
+\begin{flushleft}
+    \textbf{Department of Applied Mathematics and Statistics} \\
+    \textbf{COLORADO SCHOOL OF MINES} \\
+    Math $550$: Numerical Solutions of Partial Differential Equations \\
+    Charles Girard
+
+\end{flushleft}
+
+
+\begin{center}
+\bf{Numerical PDEs Homework \#6}\\
+\bf{December 16, 2026} % Assignment due date not specified on worksheet.
+\end{center}
+
+\vspace{0.3cm}
+
+\noindent \textbf{Problem Introduction: Finite Element Matrices on Triangular Meshes.}
+
+We construct a piecewise linear approximation of a function on a triangulated surface $\Omega_h$ using the linear hat functions $\psi_i$ centered at each vertex:
+\[
+    u_h(\mathbf{x}) = \sum_{i=1}^{N_v} u_i \psi_i(\mathbf{x}).
+\]
+The mass and stiffness matrices are defined by
+\begin{equation}
+\begin{aligned}
+    M_{ij} &= \int_{\Omega_h} \psi_i\psi_j\,dA, \\
+    S_{ij} &= \int_{\Omega_h} \nabla_{\Omega_h}\psi_i\cdot\nabla_{\Omega_h}\psi_j\,dA.
+\end{aligned}
+\end{equation}
+In other words, $M$ describes the overlap of the basis functions, and $S$ describes the interaction of their gradients.
+
+\vspace{0.1cm}
+
+\noindent \textbf{1. Solving a Poisson Equation on a Sphere.}
+
+Construct the global finite element mass and stiffness matrices from a list of vertices $V$ and triangles $T$. Use these matrices to solve the Poisson equation on the unit sphere:
+\begin{equation}
+\begin{aligned}
+    \nabla^2_{\mathbb{S}^2}u &= f, \\
+    f(\theta,\varphi) &= -2\cos(\theta), \\
+    u^{\text{exact}}(\theta,\varphi) &= \cos(\theta).
+\end{aligned}
+\end{equation}
+Compute the $L^2$ error of the approximate solution as the mesh is refined, and demonstrate the expected second-order convergence on a log-log plot.
+
+\begin{solution}
+
+
+The deformed mesh below is obtained by mapping each vertex $\mathbf{r}_i$ to $|u_i|\mathbf{r}_i$. The equator collapses toward the origin under this mapping, producing the two lobes.
+\begin{center}
+    \includegraphics[width=0.65\linewidth]{deformed_sphere.pdf}
+    \par
+    \small Deformed sphere using the numerical solution of equation \eqref{eq:poisson}.
+\end{center}
+
+Using the same deformed mesh, we can visualize the absolute nodal error by coloring each triangle according to the average error at its three vertices.
+\begin{center}
+    \includegraphics[width=0.65\linewidth]{deformed_sphere_error.pdf}
+    \par
+    \small Absolute error on the deformed sphere mesh.
+\end{center}
+
+
+We refine the icosphere mesh and compute its minimum edge length $h$ as the measure of mesh size. We expect $E_{L^2}=\mathcal{O}(h^2)$ for these linear elements on the refined sphere meshes (until regularization or numerical error becomes significant). In other words, halving $h$ should asymptotically reduce the error by approximately a factor of four.
+\begin{center}
+    \includegraphics[width=0.85\linewidth]{error_vs_h.pdf}
+    \par
+    \small Log-log plot of the $L^2$ error against the minimum mesh edge length $h$.
+\end{center}
+% Add the measured convergence slope here if desired.
+
+\end{solution}
+
+\vspace{0.1cm}
+
+\noindent \textbf{2. Charlie's Rule: Play around with your code!}
+
+Apply mean curvature flow to the geometry of a triangular mesh by treating the vertex coordinates themselves as the unknowns in the surface heat equation.
+
+\begin{solution}
+It's Blaster's final sendoff.
+\begin{center}
+    \includegraphics[width=0.7\linewidth]{blaster_frame.pdf}
+    \par
+    \small Initial Blaster mesh after remeshing.
+\end{center}
+
+We solve the mean curvature flow:
+\[
+    \frac{\partial \mathbf{r}}{\partial t}
+    = \nabla^2_{\Omega(t)}\mathbf{r}.
+\]
+This is mean curvature flow. Its effect is to smooth the surface while generally decreasing its area and enclosed volume.
+
+The finite element approximation is
+\[
+    M(V)\frac{dV}{dt}=-S(V)V,
+\]
+where $V$ is the $N_v\times 3$ matrix of vertex coordinates. As these coordinates change, both $M$ and $S$ change as well. Evaluating the matrices at the previous timestep and treating the coordinate update implicitly, we obtain
+\begin{equation}
+\begin{aligned}
+    M^n\frac{V^*-V^n}{\Delta t_n}&=-S^nV^* \\
+    \implies (M^n+\Delta t_n S^n)V^*&=M^nV^n.
+\end{aligned}
+    \label{eq:mcf}
+\end{equation}
+This is a semi-implicit Backward Euler step, which can be solved simultaneously for all three coordinate components.
+
+\textbf{Conservation of volume.}
+Blaster needs to melt, not vanish. So we introduced a correction step that keeps his original volume $\mathcal{V}_0$ after each timestep.
+
+Let $V^*$ denote the intermediate mesh coordinates after remeshing and let $\mathcal{V}^*$ denote the enclosed volume of this mesh. Since volume scales as the cube of a length scale, the correction factor is
+\begin{equation}
+    \alpha = \left(\frac{\mathcal V_0}{\mathcal{V}^*}\right)^{1/3}.
+\end{equation}
+To avoid introducing a translation, the rescaling is performed about the center of mass $\mathbf{c}$ of the intermediate mesh:
+\begin{equation}
+    \mathbf{r}_i^{n+1}
+    = \mathbf{c}+\alpha(\mathbf{r}_i^*-\mathbf{c}).
+\end{equation}
+Consequently, assuming a valid closed mesh,
+\[
+    \mathcal{V}_{n+1}
+    = \alpha^3\mathcal{V}^*
+    = \mathcal{V}_0.
+\]
+
+The algorithm for each timestep is:
+\begin{enumerate}
+    \item Assemble $M^n$ and $S^n$ from the current mesh.
+    \item Solve equation \eqref{eq:mcf} for the intermediate vertex coordinates $V^*$.
+    \item Repair nearly degenerate triangles locally using MeshLib, if necessary.
+    \item Rescale the intermediate mesh to restore the original volume.
+    \item Verify mesh validity and finite stiffness entries, and repeat using the updated mesh.
+\end{enumerate}
+
+To see the process, see the .gif in the same directory as this document.
+
+\end{solution}
+
+\end{document}
